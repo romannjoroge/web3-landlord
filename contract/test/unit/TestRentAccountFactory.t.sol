@@ -29,13 +29,9 @@ contract TestRentAccountFactory is Test {
         // Act
         address[] memory contributors = new address[](1);
         contributors[0] = RENT_CONTRIBUTOR;
-        address rentAccountAddress = rentAccountFactory.createRentAccount(
-            contributors,
-            LANDLORD,
-            RENT_AMOUNT
-        );
+        address rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
         RentAccount rentAccount = RentAccount(rentAccountAddress);
-        
+
         // Assert
         // A record matching owner and contributors to created rent account should be stored
         assert(rentAccountFactory.getRentAccountForTenant(RENT_OWNER) == rentAccountAddress);

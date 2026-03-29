@@ -22,3 +22,4 @@ For now, I will assume that a rent owner can only create one rent account. The f
 3. Test driven development for RentAccount and RentAccountFactory contract functionalities.
 4. An event is emmitted for every storage variable that's updated
 5. Indicating variables that are stored in storage, immutable or constant
+6. Using CEI (Checks, Effects, Interactions) pattern for functions
