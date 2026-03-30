@@ -23,3 +23,4 @@ For now, I will assume that a rent owner can only create one rent account. The f
 4. An event is emmitted for every storage variable that's updated
 5. Indicating variables that are stored in storage, immutable or constant
 6. Using CEI (Checks, Effects, Interactions) pattern for functions
+7. Reducing gas usage by limiting reads and writes from storage variables and making storage variables private

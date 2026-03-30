@@ -10,6 +10,10 @@ import {RentAccount} from "./RentAccount.sol";
  *         rent account. Only the rent owner can delete a rent account.
  */
 contract RentAccountFactory {
+    /** Errors */
+    error RentAccountFactory__RentOwnerAlreadyHasRentAccount(address rentOwner, address rentAccount);
+    error RentAccountFactory__ContributorAlreadyPartOfRentAccount(address contributor, address rentAccount);
+
     /**
      * State Variables
      */
@@ -21,7 +25,8 @@ contract RentAccountFactory {
     event RentAccountCreated(address indexed rentOwner);
 
     /**
-     * @notice The transaction sender is assumed to be rent owner
+     * @notice The transaction sender is assumed to be rent owner. A rent owner can only be part of one rent account. The 
+     * same is true for rent contributor
      * @param contributors Other tenants that will contribute to the rent
      * @param landlordAddress Address that will receive rent amount every month
      * @param rentAmount Amount of rent in ETH that should be paid
@@ -31,6 +36,20 @@ contract RentAccountFactory {
         returns (address)
     {
         // Checks
+        // Make sure msg.sender is not part of another rent account
+        address previousRentOwnerAccount = sTenantRentAccounts[msg.sender];
+        if (previousRentOwnerAccount != address(0)) {
+            revert RentAccountFactory__RentOwnerAlreadyHasRentAccount(msg.sender, previousRentOwnerAccount);
+        }
+
+        // Make sure contributors is not part of another rent account
+        for (uint256 i = 0; i < contributors.length; i++) {
+            address contributor = contributors[i];
+            address previousContributorAddress = sTenantRentAccounts[contributor];
+            if (previousContributorAddress != address(0)) {
+                revert RentAccountFactory__ContributorAlreadyPartOfRentAccount(contributor, previousContributorAddress);
+            }
+        }
 
         // Effects
         // Deploying rent account contract for tenants

@@ -12,12 +12,25 @@ contract TestRentAccountFactory is Test {
     RentAccountFactory rentAccountFactory;
     address public RENT_OWNER = makeAddr("rent owner");
     address public RENT_CONTRIBUTOR = makeAddr("rent contributor");
+    address public USER_2 = makeAddr("user 2");
     address public LANDLORD = makeAddr("landlord");
     uint256 public RENT_AMOUNT = 0.01 ether;
+    address public rentAccountAddress;
 
     function setUp() external {
         DeployRentAccountFactory deployRentAccountFactory = new DeployRentAccountFactory();
         rentAccountFactory = deployRentAccountFactory.run();
+    }
+
+    modifier rentAccountCreated() {
+        // Arrange
+        vm.prank(RENT_OWNER);
+        
+        // Act
+        address[] memory contributors = new address[](1);
+        contributors[0] = RENT_CONTRIBUTOR;
+        rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
+        _;
     }
 
     function testRentOwnerCreateRentAccountContract() public {
@@ -29,7 +42,7 @@ contract TestRentAccountFactory is Test {
         // Act
         address[] memory contributors = new address[](1);
         contributors[0] = RENT_CONTRIBUTOR;
-        address rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
+        rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
         RentAccount rentAccount = RentAccount(rentAccountAddress);
 
         // Assert
@@ -43,5 +56,29 @@ contract TestRentAccountFactory is Test {
         assert(rentAccount.getRentAccountFactoryAddress() == address(rentAccountFactory));
         assert(rentAccount.getLandlordAddress() == LANDLORD);
         assert(rentAccount.getRentAmount() == RENT_AMOUNT);
+    }
+
+    function testCreateRentAccountFailIfRentOwnerAlreadyHasAccount() public rentAccountCreated {
+        // Arrange / Assert
+        vm.prank(RENT_OWNER);
+        vm.expectRevert(abi.encodeWithSelector(RentAccountFactory.RentAccountFactory__RentOwnerAlreadyHasRentAccount.selector, RENT_OWNER, rentAccountAddress));
+
+        // Act
+        address[] memory contributors = new address[](1);
+        contributors[0] = RENT_CONTRIBUTOR;
+        rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
+    }
+
+    function testCreateRentAccountFailIfContributorAlreadyHasAccount() public rentAccountCreated {
+        // Arrange / Assert
+        vm.prank(USER_2);
+        vm.expectRevert(
+            abi.encodeWithSelector(RentAccountFactory.RentAccountFactory__ContributorAlreadyPartOfRentAccount.selector, RENT_CONTRIBUTOR, rentAccountAddress)
+        );
+
+        // Act
+        address[] memory contributors = new address[](1);
+        contributors[0] = RENT_CONTRIBUTOR;
+        rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
     }
 }
