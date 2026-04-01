@@ -15,6 +15,7 @@ contract TestRentAccountFactory is Test {
     address public USER_2 = makeAddr("user 2");
     address public LANDLORD = makeAddr("landlord");
     uint256 public RENT_AMOUNT = 0.01 ether;
+    uint256 public RENT_INTERVAL = 30 days;
     address public rentAccountAddress;
 
     function setUp() external {
@@ -29,9 +30,11 @@ contract TestRentAccountFactory is Test {
         // Act
         address[] memory contributors = new address[](1);
         contributors[0] = RENT_CONTRIBUTOR;
-        rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
+        rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT, RENT_INTERVAL);
         _;
     }
+
+    // CREATE RENT ACCOUNT TESTS
 
     function testRentOwnerCreateRentAccountContract() public {
         // Arrange
@@ -42,7 +45,7 @@ contract TestRentAccountFactory is Test {
         // Act
         address[] memory contributors = new address[](1);
         contributors[0] = RENT_CONTRIBUTOR;
-        rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
+        rentAccountAddress = rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT, RENT_INTERVAL);
         RentAccount rentAccount = RentAccount(rentAccountAddress);
 
         // Assert
@@ -56,6 +59,8 @@ contract TestRentAccountFactory is Test {
         assert(rentAccount.getRentAccountFactoryAddress() == address(rentAccountFactory));
         assert(rentAccount.getLandlordAddress() == LANDLORD);
         assert(rentAccount.getRentAmount() == RENT_AMOUNT);
+        assert(rentAccount.getLastTimestamp() == block.timestamp);
+        assert(rentAccount.getRentInterval() == RENT_INTERVAL);
     }
 
     function testCreateRentAccountFailIfRentOwnerAlreadyHasAccount() public rentAccountCreated {
@@ -66,7 +71,7 @@ contract TestRentAccountFactory is Test {
         // Act
         address[] memory contributors = new address[](1);
         contributors[0] = RENT_CONTRIBUTOR;
-        rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
+        rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT, RENT_INTERVAL);
     }
 
     function testCreateRentAccountFailIfContributorAlreadyHasAccount() public rentAccountCreated {
@@ -79,6 +84,6 @@ contract TestRentAccountFactory is Test {
         // Act
         address[] memory contributors = new address[](1);
         contributors[0] = RENT_CONTRIBUTOR;
-        rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT);
+        rentAccountFactory.createRentAccount(contributors, LANDLORD, RENT_AMOUNT, RENT_INTERVAL);
     }
 }

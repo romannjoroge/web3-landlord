@@ -31,15 +31,21 @@ contract RentAccountFactory {
      * @param landlordAddress Address that will receive rent amount every month
      * @param rentAmount Amount of rent in ETH that should be paid
      */
-    function createRentAccount(address[] memory contributors, address landlordAddress, uint256 rentAmount)
+    function createRentAccount(
+        address[] 
+        memory contributors, 
+        address landlordAddress, 
+        uint256 rentAmount,
+        uint256 rentInterval
+    )
         external
         returns (address)
     {
         // Checks
         // Make sure msg.sender is not part of another rent account
-        address previousRentOwnerAccount = sTenantRentAccounts[msg.sender];
-        if (previousRentOwnerAccount != address(0)) {
-            revert RentAccountFactory__RentOwnerAlreadyHasRentAccount(msg.sender, previousRentOwnerAccount);
+        address previousRentAccount = sTenantRentAccounts[msg.sender];
+        if (previousRentAccount != address(0)) {
+            revert RentAccountFactory__RentOwnerAlreadyHasRentAccount(msg.sender, previousRentAccount);
         }
 
         // Make sure contributors is not part of another rent account
@@ -53,7 +59,7 @@ contract RentAccountFactory {
 
         // Effects
         // Deploying rent account contract for tenants
-        RentAccount rentAccount = new RentAccount(msg.sender, contributors, rentAmount, landlordAddress);
+        RentAccount rentAccount = new RentAccount(msg.sender, contributors, rentAmount, landlordAddress, rentInterval);
 
         // Storing tenant details
         address rentAccountAddress = address(rentAccount);

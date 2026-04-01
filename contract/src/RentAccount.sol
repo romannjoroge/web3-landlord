@@ -5,15 +5,26 @@ contract RentAccount {
     address private immutable I_RENT_OWNER;
     address[] private sContributors;
     uint256 private immutable I_RENT_AMOUNT;
-    address immutable I_LANDLORD_ADDRESS;
-    address immutable I_RENT_ACCOUNT_FACTORY_ADDRESS;
+    address private immutable I_LANDLORD_ADDRESS;
+    address private immutable I_RENT_ACCOUNT_FACTORY_ADDRESS;
+    uint256 private immutable I_RENT_INTERVAL;
+    uint256 private sLastTimestamp;
 
-    constructor(address rentOwner, address[] memory contributors, uint256 rentAmount, address landlord) {
+    constructor(
+        address rentOwner, 
+        address[] memory contributors, 
+        uint256 rentAmount, 
+        address landlord,
+        uint256 rentInterval
+    ) {
         I_RENT_OWNER = rentOwner;
-        sContributors = contributors;
+        I_RENT_INTERVAL = rentInterval;
         I_RENT_AMOUNT = rentAmount;
         I_LANDLORD_ADDRESS = landlord;
         I_RENT_ACCOUNT_FACTORY_ADDRESS = msg.sender;
+
+        sContributors = contributors;
+        sLastTimestamp = block.timestamp;
     }
 
     /**
@@ -37,5 +48,13 @@ contract RentAccount {
 
     function getRentAccountFactoryAddress() external view returns (address) {
         return I_RENT_ACCOUNT_FACTORY_ADDRESS;
+    }
+
+    function getLastTimestamp() external view returns (uint256) {
+        return sLastTimestamp;
+    }
+
+    function getRentInterval() external view returns (uint256) {
+        return I_RENT_INTERVAL;
     }
 }
